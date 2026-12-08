@@ -5,7 +5,7 @@
 <h1 align="center">DevRakit</h1>
 
 <p align="center">
-  Build. Organize. Ship.
+  <b>Build. Organize. Ship.</b>
 </p>
 
 <p align="center">
@@ -16,103 +16,163 @@
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED)
 ![Database](https://img.shields.io/badge/Database-SQLite-003B57)
+![Architecture](https://img.shields.io/badge/Architecture-AMD64-blue)
+
+## Tentang DevRakit
+
+Aplikasi personal untuk mengelola project, roadmap, dan
+task checklist secara mandiri.
+
+Dibangun menggunakan native PHP, SQLite, CSS, dan JavaScript
+tanpa framework atau database server terpisah.
+
+## Fitur
+
+- Setup administrator pertama.
+- Tidak ada registrasi publik.
+- Manajemen banyak project.
+- Manajemen phase dan task.
+- Checklist dan progress otomatis.
+- Dark mode dan light mode.
+- Penyimpanan data menggunakan SQLite.
+- Pengaturan password.
+- Logout otomatis setelah 30 menit tidak aktif.
+
+## Platform Support
+
+| Platform | Architecture | Status |
+|---|---|---|
+| Linux PC | AMD64 | Tested |
+| Windows + Docker Desktop | AMD64 | Not tested |
+| Armbian | ARM64 | Planned |
+| CasaOS pada STB | ARM64 | Planned |
+| STB B860H | ARM64 | Planned |
 
 ## Docker Hub
 
 https://hub.docker.com/r/aryasatyan666/devrakit
-# DevRakit v1.0
 
-**Build. Organize. Ship.**
+## 1. Quick Installation
 
-Aplikasi personal untuk mengelola banyak project dan roadmap. Native PHP, SQLite, CSS, JavaScript, tanpa framework atau database server terpisah.
-
-## Fitur
-- Setup admin sekali; tidak ada register publik.
-- My Projects: tambah, edit, hapus project.
-- Roadmap: tambah, edit, hapus phase dan task; checklist otomatis menghitung progress.
-- Settings: Dark (default) / Light, ganti password.
-- Tema dan data tersimpan di SQLite. Logout otomatis setelah 30 menit tidak aktif.
-- Tombol reset password hanya tersedia lewat terminal server.
-
-## 1. Jalankan di Armbian/CasaOS
-
-Pastikan Docker dan Docker Compose plugin sudah tersedia. Ekstrak ZIP ke folder server, buka terminal, lalu:
+Pastikan Docker sudah terpasang.
 
 ```bash
+docker pull aryasatyan666/devrakit:1.0.0
+```
+
+Jalankan container:
+
+```bash
+docker run -d \
+  --name devrakit \
+  -p 8080:80 \
+  -v devrakit_data:/app/data \
+  --restart unless-stopped \
+  aryasatyan666/devrakit:1.0.0
+```
+
+Buka aplikasi melalui browser:
+
+http://localhost:8080
+
+## 2. Initial Setup
+
+Ambil kode setup administrator:
+
+```bash
+docker exec -u www-data devrakit \
+  php /app/bin/account.php setup-code
+```
+
+Masukkan kode pada halaman Initial Setup.
+
+Buat username dan password administrator.
+Gunakan password minimal 12 byte dan maksimal 72 byte.
+
+Tidak ada password default.
+
+## 3. Build from Source
+
+```bash
+git clone https://github.com/aryasatyan666/DevRakit.git
 cd DevRakit
 docker compose up -d --build
 docker compose ps
 ```
 
-Buka **http://IP-STB:8080** melalui browser dalam jaringan lokal. Lihat IP STB dengan `hostname -I`.
+Gunakan metode ini sebagai alternatif Quick Installation,
+bukan dijalankan bersamaan pada port yang sama.
 
-Jika port 8080 dipakai aplikasi lain, buat file `.env`:
-
-```env
-PORT=8081
-```
-
-Jalankan lagi `docker compose up -d`. Pada mesin ARM, build memerlukan image PHP Docker yang tersedia untuk arsitektur OS; cek dengan `uname -m` dan `docker info`. Jangan mengatur platform x86_64 secara paksa di STB ARM.
-
-## 2. Buat admin pertama
-
-Jalankan:
+Untuk setup admin melalui Docker Compose:
 
 ```bash
-docker compose exec -u www-data devrakit php /app/bin/account.php setup-code
+docker compose exec -u www-data devrakit \
+  php /app/bin/account.php setup-code
 ```
 
-Salin kode yang muncul ke halaman Initial setup. Isi username, password unik yang panjang (minimal 12 byte, maksimal 72 byte), dan konfirmasi. Setelah berhasil, setup terkunci. Tidak ada password default.
+## 4. Cara Penggunaan
 
-## 3. Cara pakai
+1. Buka My Projects.
+2. Klik New Project.
+3. Tambahkan Phase.
+4. Tambahkan Task.
+5. Centang task yang sudah selesai.
+6. Progress akan dihitung otomatis.
+7. Gunakan Settings untuk mengganti tema atau password.
 
-1. My Projects → New project, isi nama dan deskripsi.
-2. Open project → + Phase.
-3. + Add task → isi nama → Add atau Enter.
-4. Klik lingkaran checklist untuk menandai selesai atau mengembalikan ke belum selesai.
-5. Ikon pensil: edit. Ikon tempat sampah: hapus (ada konfirmasi).
-6. Settings → Appearance → Dark / Light.
-7. Settings → Account → Change password.
+## 5. Data dan Backup
 
-## 4. Hubungkan domain (opsional, setelah setup)
+Data tersimpan di Docker named volume sehingga tidak
+hilang saat container direstart.
 
-Jangan langsung membuka port HTTP ke internet. Selesaikan setup lewat LAN dulu. Gunakan HTTPS melalui reverse proxy atau tunnel yang sudah dikonfigurasi. Jika memakai Cloudflare Tunnel, arahkan hostname yang Anda punya (misalnya devrakit.basecamp.biz.id) ke HTTP internal STB port 8080.
-
-Untuk akses HTTPS melalui proxy, set `COOKIE_SECURE=1` di file `.env`, lalu `docker compose up -d`. Jika sudah mengaktifkan opsi ini, akses langsung melalui HTTP LAN tidak dapat login; pakai hostname HTTPS. Batasi akses dengan firewall atau Cloudflare Access bila memungkinkan. Jika tunnel berjalan di host yang sama, dapat memakai `BIND_IP=127.0.0.1`; jika tunnel berjalan di container terpisah, sesuaikan jaringan Docker.
-
-## 5. Data dan backup
-
-Data berada di Docker named volume `devrakit_data`. Restart atau rebuild tidak menghapus data.
-
-Backup konsisten: hentikan aplikasi, salin database dari container yang dihentikan, lalu jalankan lagi.
+Backup untuk instalasi Quick Installation:
 
 ```bash
-docker compose stop devrakit
-docker compose cp devrakit:/app/data/devrakit.sqlite ./devrakit-backup.sqlite
-docker compose start devrakit
+docker stop devrakit
+docker cp devrakit:/app/data/devrakit.sqlite ./devrakit-backup.sqlite
+docker start devrakit
 ```
 
-Simpan backup di tempat pribadi. **Jangan memakai `docker compose down -v` untuk update**, karena volume dan data akan hilang.
+Jangan menghapus volume apabila ingin mempertahankan data.
 
-Update:
-```bash
-docker compose up -d --build
-```
-
-Lupa password:
-```bash
-docker compose exec -u www-data devrakit php /app/bin/account.php reset-password
-```
-Password sementara muncul di terminal. Login lalu segera ubah di Settings. Sesi sebelumnya menjadi tidak valid.
-
-## 6. Pengujian sebelum dipakai
+## 6. Reset Password
 
 ```bash
-docker compose exec devrakit php -l /app/public/index.php
-docker compose exec devrakit php -l /app/src/bootstrap.php
-docker compose exec devrakit php -l /app/bin/account.php
+docker exec -u www-data devrakit \
+  php /app/bin/account.php reset-password
 ```
 
-Uji lewat browser: setup admin, buat project, buat phase, tambah task, checklist/uncheck, edit/hapus task, ubah tema, logout/login dan restart container. Pastikan data dan tema tetap tersimpan.
+Login menggunakan password sementara, lalu segera
+ubah password melalui Settings.
 
-Catatan: paket dibuat untuk self-host. PHP/Docker belum dijalankan di lingkungan pembuatan; lakukan uji di perangkat sebelum membuka akses internet.
+Untuk instalasi Docker Compose, gunakan
+`docker compose exec -u www-data devrakit` sebagai
+pengganti `docker exec -u www-data devrakit`.
+
+## 7. HTTPS dan Domain
+
+Untuk akses melalui internet, gunakan HTTPS melalui
+reverse proxy atau Cloudflare Tunnel.
+
+Aktifkan COOKIE_SECURE=1 ketika menggunakan HTTPS.
+
+Jangan langsung membuka port HTTP ke internet.
+
+## Roadmap
+
+- [x] Core project management
+- [x] Roadmap and task checklist
+- [x] Administrator authentication
+- [x] Dark and light themes
+- [x] SQLite persistent storage
+- [x] Docker AMD64 release
+- [ ] ARM64 Docker image
+- [ ] Armbian support
+- [ ] CasaOS integration
+- [ ] STB B860H testing
+
+---
+
+<p align="center">
+  <b>DevRakit — Build. Organize. Ship.</b>
+</p>
