@@ -1,3 +1,25 @@
+<p align="center">
+  <img src="logo.png" width="120" alt="DevRakit">
+</p>
+
+<h1 align="center">DevRakit</h1>
+
+<p align="center">
+  Build. Organize. Ship.
+</p>
+
+<p align="center">
+  A lightweight, self-hosted project roadmap and task manager.
+</p>
+
+![Version](https://img.shields.io/badge/version-1.0.0-green)
+![PHP](https://img.shields.io/badge/PHP-8.3-777BB4)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED)
+![Database](https://img.shields.io/badge/Database-SQLite-003B57)
+
+## Docker Hub
+
+https://hub.docker.com/r/aryasatyan666/devrakit
 # DevRakit v1.0
 
 **Build. Organize. Ship.**
